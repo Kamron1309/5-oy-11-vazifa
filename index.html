@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uzum Market Clone</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .product-card {
+            transition: all 0.3s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 18px;
+            height: 18px;
+            font-size: 11px;
+        }
+
+        .auth-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1000;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50">
+    <!-- Auth Modal -->
+    <div id="authModal" class="auth-modal">
+        <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-xl w-full max-w-md">
+                <div class="flex justify-between items-center p-6 border-b">
+                    <h2 class="text-xl font-bold">Authentication</h2>
+                    <button id="closeAuthModal" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <div class="flex border-b px-6">
+                    <button id="loginTab"
+                        class="py-3 px-4 font-medium border-b-2 border-purple-600 text-purple-600">Login</button>
+                    <button id="registerTab" class="py-3 px-4 font-medium text-gray-500">Register</button>
+                </div>
+
+                <div class="p-6">
+                    <div id="loginForm" class="tab-content active">
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2" for="loginPhone">Phone Number</label>
+                            <input type="tel" id="loginPhone"
+                                class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-1 focus:ring-purple-600"
+                                placeholder="+998 90 123 45 67">
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-gray-700 mb-2" for="loginPassword">Password</label>
+                            <input type="password" id="loginPassword"
+                                class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-1 focus:ring-purple-600"
+                                placeholder="Enter your password">
+                        </div>
+                        <button id="loginBtn"
+                            class="w-full bg-purple-600 text-white py-2 rounded-md hover:bg-purple-700 transition">Login</button>
+                    </div>
+
+                    <div id="registerForm" class="tab-content">
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2" for="registerName">Full Name</label>
+                            <input type="text" id="registerName"
+                                class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-1 focus:ring-purple-600"
+                                placeholder="John Doe">
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2" for="registerPhone">Phone Number</label>
+                            <input type="tel" id="registerPhone"
+                                class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-1 focus:ring-purple-600"
+                                placeholder="+998 90 123 45 67">
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-gray-700 mb-2" for="registerPassword">Password</label>
+                            <input type="password" id="registerPassword"
+                                class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-1 focus:ring-purple-600"
+                                placeholder="Create a password">
+                        </div>
+                        <button id="registerBtn"
+                            class="w-full bg-purple-600 text-white py-2 rounded-md hover:bg-purple-700 transition">Register</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between py-4">
+                <h1 class="text-2xl font-bold text-purple-600">Uzum Market</h1>
+
+                <div class="hidden md:flex items-center justify-between gap-5 mx-8">
+                    <h3 class="text-gray-700 hover:text-purple-600 cursor-pointer">Elektronika</h3>
+                    <h3 class="text-gray-700 hover:text-purple-600 cursor-pointer">Uy jihozlari</h3>
+                    <h3 class="text-gray-700 hover:text-purple-600 cursor-pointer">Kiyim</h3>
+                </div>
+
+                <div class="flex-1 mx-4">
+                    <div class="relative">
+                        <input type="text" placeholder="Search products..."
+                            class="w-full py-2 px-4 border rounded-lg focus:outline-none focus:ring-1 focus:ring-purple-600">
+                        <button class="absolute right-3 top-2 text-gray-400">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <button id="authBtn" class="text-gray-700 hover:text-purple-600">
+                        <i class="fas fa-user text-lg"></i>
+                    </button>
+
+                    <div class="relative">
+                        <button id="cartBtn" class="text-gray-700 hover:text-purple-600">
+                            <i class="fas fa-shopping-cart text-lg"></i>
+                        </button>
+                        <span id="cartCount"
+                            class="cart-badge bg-purple-600 text-white rounded-full flex justify-center items-center">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t py-3 hidden md:block">
+                <div class="flex flex-wrap gap-4">
+                    <a href="#" class="text-gray-700 hover:text-purple-600 text-sm">Elektronika</a>
+                    <a href="#" class="text-gray-700 hover:text-purple-600 text-sm">Maishiy texnika</a>
+                    <a href="#" class="text-gray-700 hover:text-purple-600 text-sm">Kiyim</a>
+                    <a href="#" class="text-gray-700 hover:text-purple-600 text-sm">Poyabzallar</a>
+                    <a href="#" class="text-gray-700 hover:text-purple-600 text-sm">Aksessuarlar</a>
+                    <a href="#" class="text-gray-700 hover:text-purple-600 text-sm">Go'zallik va parvarish</a>
+                    <a href="#" class="text-gray-700 hover:text-purple-600 text-sm">Salomatlik</a>
+                    <a href="#" class="text-gray-700 hover:text-purple-600 text-sm">Uy-ro'zg'or buyumlari</a>
+                    <a href="#" class="text-gray-700 hover:text-purple-600 text-sm">Qurilish va tamirlash</a>
+                    <a href="#" class="text-gray-700 hover:text-purple-600 text-sm">Yana</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 mt-8">
+        <!-- Banner -->
+        <div class="mb-10 rounded-xl overflow-hidden">
+            <div class="bg-gradient-to-r from-purple-600 to-blue-500 text-white p-8">
+                <h2 class="text-3xl font-bold mb-4">Summer Sale</h2>
+                <p class="text-lg mb-6">Up to 50% off on electronics and home appliances</p>
+                <button
+                    class="bg-white text-purple-600 px-6 py-2 rounded-lg font-medium hover:bg-gray-100 transition">Shop
+                    Now</button>
+            </div>
+        </div>
+
+        <!-- Categories -->
+        <div class="mb-10">
+            <h2 class="text-2xl font-bold mb-6">Popular Categories</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                <div class="bg-white p-4 rounded-lg shadow-sm text-center cursor-pointer hover:shadow-md transition">
+                    <div class="bg-purple-100 w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-2">
+                        <i class="fas fa-mobile-alt text-purple-600 text-xl"></i>
+                    </div>
+                    <span class="text-sm">Phones</span>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm text-center cursor-pointer hover:shadow-md transition">
+                    <div class="bg-blue-100 w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-2">
+                        <i class="fas fa-laptop text-blue-600 text-xl"></i>
+                    </div>
+                    <span class="text-sm">Laptops</span>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm text-center cursor-pointer hover:shadow-md transition">
+                    <div class="bg-green-100 w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-2">
+                        <i class="fas fa-tshirt text-green-600 text-xl"></i>
+                    </div>
+                    <span class="text-sm">Clothing</span>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm text-center cursor-pointer hover:shadow-md transition">
+                    <div class="bg-yellow-100 w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-2">
+                        <i class="fas fa-blender text-yellow-600 text-xl"></i>
+                    </div>
+                    <span class="text-sm">Appliances</span>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm text-center cursor-pointer hover:shadow-md transition">
+                    <div class="bg-red-100 w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-2">
+                        <i class="fas fa-couch text-red-600 text-xl"></i>
+                    </div>
+                    <span class="text-sm">Furniture</span>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow-sm text-center cursor-pointer hover:shadow-md transition">
+                    <div class="bg-indigo-100 w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-2">
+                        <i class="fas fa-gamepad text-indigo-600 text-xl"></i>
+                    </div>
+                    <span class="text-sm">Gaming</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Grid -->
+        <h2 class="text-2xl font-bold mb-6">Popular Products</h2>
+        <div id="card" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6"></div>
+    </main>
+
+    <!-- Shopping Cart Sidebar -->
+    <div id="cartSidebar"
+        class="fixed top-0 right-0 h-full w-full md:w-96 bg-white shadow-lg z-50 transform translate-x-full transition-transform duration-300">
+        <div class="p-4 border-b flex justify-between items-center">
+            <h2 class="text-xl font-bold">Your Cart</h2>
+            <button id="closeCart" class="text-gray-500 hover:text-gray-700">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div id="shop_cart" class="p-4 h-[calc(100%-140px)] overflow-y-auto"></div>
+        <div class="absolute bottom-0 left-0 right-0 border-t bg-white p-4">
+            <div class="flex justify-between mb-2">
+                <span class="font-medium">Total:</span>
+                <span id="cartTotal" class="font-bold">0 so'm</span>
+            </div>
+            <button class="w-full bg-purple-600 text-white py-2 rounded-md hover:bg-purple-700 transition">
+                Checkout
+            </button>
+        </div>
+    </div>
+    <div id="cartOverlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden"></div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-100 mt-12 py-8">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="footer-section">
+                    <h3 class="font-bold mb-4">Biz haqimizda</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-600 hover:text-purple-600">Topshirish punktlari</a></li>
+                        <li><a href="#" class="text-gray-600 hover:text-purple-600">Biz bilan bog'lanish</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h3 class="font-bold mb-4">Foydalanuvchilarga</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-600 hover:text-purple-600">Vakansiyalar</a></li>
+                        <li><a href="#" class="text-gray-600 hover:text-purple-600">Savol-Javob</a></li>
+                        <li><a href="#" class="text-gray-600 hover:text-purple-600">Topshirish punktini ochish</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h3 class="font-bold mb-4">Tadbirkorlarga</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-600 hover:text-purple-600">Uzumda soting</a></li>
+                        <li><a href="#" class="text-gray-600 hover:text-purple-600">Sotuvchi kabinetiga kirish</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h3 class="font-bold mb-4">Ilovani yuklab olish</h3>
+                    <div class="flex flex-col space-y-2 mb-4">
+                        <a href="#"><img src="https://via.placeholder.com/120x40/333/fff?text=AppStore" alt="App Store"
+                                class="w-32"></a>
+                        <a href="#"><img src="https://via.placeholder.com/120x40/333/fff?text=GooglePlay"
+                                alt="Google Play" class="w-32"></a>
+                    </div>
+
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-600 hover:text-purple-600"><i
+                                class="fab fa-telegram text-lg"></i></a>
+                        <a href="#" class="text-gray-600 hover:text-purple-600"><i
+                                class="fab fa-instagram text-lg"></i></a>
+                        <a href="#" class="text-gray-600 hover:text-purple-600"><i
+                                class="fab fa-facebook text-lg"></i></a>
+                        <a href="#" class="text-gray-600 hover:text-purple-600"><i
+                                class="fab fa-youtube text-lg"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t mt-8 pt-4 text-center">
+                <p class="text-gray-600">© 2023 Uzum Market. Barcha huquqlar himoyalangan.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let API = "https://68a6b3c3639c6a54e99f8b80.mockapi.io/dustim/market";
+        let card = document.getElementById("card");
+        let shop_cart = document.getElementById("shop_cart");
+        let shop = JSON.parse(localStorage.getItem("shop")) || [];
+        let cartCount = document.getElementById("cartCount");
+        let cartTotal = document.getElementById("cartTotal");
+        let authModal = document.getElementById("authModal");
+        let cartSidebar = document.getElementById("cartSidebar");
+        let cartOverlay = document.getElementById("cartOverlay");
+
+        // Update cart count
+        function updateCartCount() {
+            cartCount.textContent = shop.length;
+        }
+
+        // Update cart total
+        function updateCartTotal() {
+            let total = shop.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            cartTotal.textContent = total.toLocaleString() + " so'm";
+        }
+
+        // Initialize
+        updateCartCount();
+        updateCartTotal();
+
+        const getData = async () => {
+            const res = await fetch(API);
+            const data = await res.json();
+            return data;
+        };
+
+        getData().then((res) => addUI(res));
+
+        function addUI(data) {
+            data.forEach((element) => {
+                let div = document.createElement("div");
+                div.className = "bg-white rounded-lg overflow-hidden shadow-sm product-card border";
+                div.innerHTML = `
+                    <div class="relative">
+                        <img src="${element.img}" alt="${element.title}" class="w-full h-48 object-cover">
+                        <div class="absolute top-2 right-2">
+                            <button class="w-8 h-8 rounded-full bg-white shadow flex items-center justify-center hover:bg-purple-50 favorite-btn" data-id="${element.id}">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path fill-rule="evenodd" clip-rule="evenodd" d="M7.5 5.5C5.26935 5.5 3.5 7.30906 3.5 9.5C3.5 10.4282 3.87684 11.4436 4.5487 12.5105C5.21692 13.5716 6.14148 14.6274 7.15127 15.6219C8.55769 17.007 10.0318 18.1879 11.1708 19.1003C11.4734 19.3427 11.7523 19.5661 12 19.7694C12.2477 19.5661 12.5266 19.3427 12.8292 19.1003C13.9682 18.1879 15.4423 17.007 16.8487 15.6219C17.8585 14.6274 18.7831 13.5716 19.4513 12.5105C20.1232 11.4436 20.5 10.4282 20.5 9.5C20.5 7.30898 18.7314 5.5 16.5 5.5C14.3473 5.5 13.0738 7.20226 12.7262 7.74742C12.3889 8.27655 11.6111 8.27653 11.2738 7.74742C10.9262 7.20225 9.65273 5.5 7.5 5.5ZM2 9.5C2 6.49094 4.43065 4 7.5 4C9.73143 4 11.2249 5.30207 12 6.21581C12.7751 5.30207 14.2686 4 16.5 4C19.5702 4 22 6.49102 22 9.5C22 10.8218 21.4706 12.1189 20.7206 13.3098C19.9669 14.5066 18.954 15.6539 17.9013 16.6906C16.4429 18.1269 14.808 19.4384 13.6502 20.3672C13.1649 20.7565 12.7634 21.0786 12.4939 21.3144C12.2111 21.5619 11.7889 21.5619 11.5061 21.3144C11.2366 21.0786 10.8351 20.7565 10.3498 20.3672C9.19201 19.4384 7.55712 18.1269 6.09873 16.6906C5.04602 15.6539 4.03308 14.5066 3.27942 13.3098C2.52941 12.1189 2 10.8218 2 9.5Z" fill="#141415"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="text-purple-600 text-lg font-bold mb-2">${element.price.toLocaleString()} so'm</h3>
+                        <span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded">${element.month.toLocaleString()} so'm/oyiga</span>
+                        <h2 class="text-sm my-3 line-clamp-2">${element.description}</h2>
+
+                        <div class="flex items-center gap-1 my-2">
+                            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" class="rating-icon">
+                                <path d="M6.32279 0.887954C6.11862 0.790604 5.88141 0.790604 5.67723 0.887954C5.50072 0.972112 5.4034 1.11823 5.35433 1.19839C5.30359 1.28126 5.25151 1.38682 5.20075 1.48972L4.12288 3.67336L1.71185 4.02577C1.59836 4.04233 1.48191 4.05933 1.38745 4.08204C1.29607 4.10402 1.12711 4.15154 0.992657 4.29346C0.837112 4.45765 0.76396 4.68325 0.793571 4.90747C0.819166 5.10129 0.928088 5.23891 0.989188 5.31033C1.05235 5.38415 1.13667 5.46625 1.21885 5.54626L2.96275 7.24481L2.55127 9.64395C2.53184 9.75707 2.51192 9.87312 2.50424 9.97001C2.49682 10.0637 2.48965 10.2392 2.583 10.411C2.69098 10.6098 2.88292 10.7492 3.10535 10.7905C3.29766 10.8261 3.4623 10.7651 3.54912 10.729C3.63889 10.6918 3.7431 10.637 3.84468 10.5835L6.00001 9.45005L8.15535 10.5835C8.25693 10.637 8.36114 10.6918 8.45091 10.729C8.53773 10.7651 8.70237 10.8261 8.89467 10.7905C9.11711 10.7492 9.30904 10.6098 9.41702 10.411C9.51037 10.2392 9.50320 10.0637 9.49578 9.97001C9.48811 9.87312 9.46818 9.75708 9.44876 9.64397L9.03727 7.24481L10.7812 5.54624C10.8634 5.46623 10.9477 5.38414 11.0108 5.31033C11.0719 5.23891 11.1809 5.10129 11.2065 4.90747C11.2361 4.68325 11.1629 4.45765 11.0074 4.29346C10.8729 4.15154 10.704 4.10402 10.6126 4.08204C10.5181 4.05933 10.4017 4.04233 10.2882 4.02577L7.87714 3.67336L6.7993 1.48976C6.74853 1.38686 6.69644 1.28127 6.6457 1.19839C6.59662 1.11823 6.4993 0.972112 6.32279 0.887954Z" fill="#FFB54C"></path>
+                            </svg>
+                            <p class="text-xs text-gray-500">${element.rate} (123 reviews)</p>
+                        </div>
+                        
+                        <button id="${element.id}" class="shop w-full h-10 rounded-lg bg-purple-600 text-white hover:bg-purple-700 transition">
+                            Add to Cart
+                        </button>
+                    </div>
+                `;
+
+                card.append(div);
+            });
+
+            let btns = document.querySelectorAll(".shop");
+            btns.forEach((value) => {
+                value.addEventListener("click", (e) => {
+                    let product = data.find((item) => item.id === e.target.id);
+                    let existingItem = shop.find((item) => item.id === e.target.id);
+
+                    if (existingItem) {
+                        existingItem.quantity += 1;
+                    } else {
+                        product.quantity = 1;
+                        shop.push(product);
+                    }
+
+                    localStorage.setItem("shop", JSON.stringify(shop));
+                    updateCartCount();
+                    updateCartTotal();
+                    addUiShop(shop);
+
+                    // Show notification
+                    showNotification(`${product.title.slice(0, 20)}... added to cart!`);
+                });
+            });
+        }
+
+        function addUiShop(data) {
+            shop_cart.innerHTML = '';
+
+            if (data.length === 0) {
+                shop_cart.innerHTML = `
+                    <div class="text-center py-10">
+                        <i class="fas fa-shopping-cart text-4xl text-gray-300 mb-4"></i>
+                        <p class="text-gray-500">Your cart is empty</p>
+                    </div>
+                `;
+                return;
+            }
+
+            data.forEach((value) => {
+                let div = document.createElement("div");
+                div.className = "flex items-center gap-4 py-4 border-b";
+                div.innerHTML = `
+                    <img src="${value.img}" alt="${value.title}" class="w-16 h-16 object-cover rounded">
+                    <div class="flex-1">
+                        <h3 class="font-medium text-sm line-clamp-1">${value.title}</h3>
+                        <p class="text-purple-600 font-bold">${value.price.toLocaleString()} so'm</p>
+                        <div class="flex items-center mt-1">
+                            <button class="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center decrement-btn" data-id="${value.id}">-</button>
+                            <span class="mx-2">${value.quantity}</span>
+                            <button class="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center increment-btn" data-id="${value.id}">+</button>
+                        </div>
+                    </div>
+                    <button class="text-red-500 remove-btn" data-id="${value.id}">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                `;
+                shop_cart.append(div);
+            });
+
+            // Add event listeners for quantity buttons
+            document.querySelectorAll('.increment-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    let id = e.target.closest('.increment-btn').dataset.id;
+                    let item = shop.find(item => item.id === id);
+                    item.quantity += 1;
+                    localStorage.setItem("shop", JSON.stringify(shop));
+                    updateCartCount();
+                    updateCartTotal();
+                    addUiShop(shop);
+                });
+            });
+
+            document.querySelectorAll('.decrement-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    let id = e.target.closest('.decrement-btn').dataset.id;
+                    let item = shop.find(item => item.id === id);
+                    if (item.quantity > 1) {
+                        item.quantity -= 1;
+                    } else {
+                        shop = shop.filter(item => item.id !== id);
+                    }
+                    localStorage.setItem("shop", JSON.stringify(shop));
+                    updateCartCount();
+                    updateCartTotal();
+                    addUiShop(shop);
+                });
+            });
+
+            document.querySelectorAll('.remove-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    let id = e.target.closest('.remove-btn').dataset.id;
+                    shop = shop.filter(item => item.id !== id);
+                    localStorage.setItem("shop", JSON.stringify(shop));
+                    updateCartCount();
+                    updateCartTotal();
+                    addUiShop(shop);
+                });
+            });
+        }
+
+        // Initialize cart display
+        addUiShop(shop);
+
+        // Auth modal functionality
+        document.getElementById('authBtn').addEventListener('click', () => {
+            authModal.style.display = 'flex';
+        });
+
+        document.getElementById('closeAuthModal').addEventListener('click', () => {
+            authModal.style.display = 'none';
+        });
+
+        document.getElementById('loginTab').addEventListener('click', () => {
+            document.getElementById('loginTab').classList.add('border-purple-600', 'text-purple-600');
+            document.getElementById('registerTab').classList.remove('border-purple-600', 'text-purple-600');
+            document.getElementById('loginForm').classList.add('active');
+            document.getElementById('registerForm').classList.remove('active');
+        });
+
+        document.getElementById('registerTab').addEventListener('click', () => {
+            document.getElementById('registerTab').classList.add('border-purple-600', 'text-purple-600');
+            document.getElementById('loginTab').classList.remove('border-purple-600', 'text-purple-600');
+            document.getElementById('registerForm').classList.add('active');
+            document.getElementById('loginForm').classList.remove('active');
+        });
+
+        // Cart sidebar functionality
+        document.getElementById('cartBtn').addEventListener('click', () => {
+            cartSidebar.classList.remove('translate-x-full');
+            cartOverlay.classList.remove('hidden');
+        });
+
+        document.getElementById('closeCart').addEventListener('click', () => {
+            cartSidebar.classList.add('translate-x-full');
+            cartOverlay.classList.add('hidden');
+        });
+
+        cartOverlay.addEventListener('click', () => {
+            cartSidebar.classList.add('translate-x-full');
+            cartOverlay.classList.add('hidden');
+        });
+
+        // Login/Register functionality (simplified)
+        document.getElementById('loginBtn').addEventListener('click', () => {
+            const phone = document.getElementById('loginPhone').value;
+            const password = document.getElementById('loginPassword').value;
+
+            if (phone && password) {
+                localStorage.setItem('user', JSON.stringify({ phone, password }));
+                authModal.style.display = 'none';
+                showNotification('Successfully logged in!');
+            } else {
+                showNotification('Please fill all fields', 'error');
+            }
+        });
+
+        document.getElementById('registerBtn').addEventListener('click', () => {
+            const name = document.getElementById('registerName').value;
+            const phone = document.getElementById('registerPhone').value;
+            const password = document.getElementById('registerPassword').value;
+
+            if (name && phone && password) {
+                localStorage.setItem('user', JSON.stringify({ name, phone, password }));
+                authModal.style.display = 'none';
+                showNotification('Successfully registered!');
+            } else {
+                showNotification('Please fill all fields', 'error');
+            }
+        });
+
+        // Check if user is logged in
+        if (localStorage.getItem('user')) {
+            const user = JSON.parse(localStorage.getItem('user'));
+            document.getElementById('authBtn').innerHTML = `<i class="fas fa-user-check text-lg"></i>`;
+        }
+
+        // Notification function
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 px-4 py-2 rounded-lg shadow-lg z-50 ${type === 'success' ? 'bg-green-500' : 'bg-red-500'
+                } text-white transition-transform transform translate-x-64`;
+            notification.textContent = message;
+
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.classList.remove('translate-x-64');
+            }, 100);
+
+            setTimeout(() => {
+                notification.classList.add('translate-x-64');
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+    </script>
+</body>
+
+</html>
